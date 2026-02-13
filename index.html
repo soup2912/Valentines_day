@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Open Me! — Retro Letter</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --accent: #c32a57;
+}
+
+/* GLOBAL */
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: 'Press Start 2P', monospace;
+  overflow: hidden;
+  background-color: #ffe4f1;
+  image-rendering: pixelated;
+}
+
+/* LOCK SCREEN */
+#lockScreen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-color: #ffd6e7;
+}
+
+/* GLASS CARD */
+.lockBox {
+  padding: 30px;
+  border-radius: 28px;
+  background: rgba(255,255,255,.75);
+  backdrop-filter: blur(18px);
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(255,105,150,.25);
+}
+
+.lockBox h2 {
+  font-size: 14px;
+  color: var(--accent);
+}
+
+.lockBox input {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  border: none;
+  width: 220px;
+}
+
+button {
+  margin-top: 16px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.5);
+  background: rgba(255,255,255,0.25);
+  backdrop-filter: blur(14px);
+  color: var(--accent);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 30px rgba(255,105,150,.25);
+  transition: .25s;
+}
+
+button:hover {
+  transform: translateY(-3px) scale(1.05);
+  background: rgba(255,255,255,0.4);
+}
+
+/* MAIN CONTENT */
+#mainContent {
+  position: fixed;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+h1 {
+  font-size: 20px;
+  color: var(--accent);
+}
+
+.letter-card {
+  width: 320px;
+}
+
+.letter-card img {
+  width: 100%;
+  border-radius: 20px;
+  opacity: 0.92;
+  transition: opacity 0.5s ease, transform 0.3s ease;
+}
+
+/* FLASH */
+#flash {
+  position: fixed;
+  inset: 0;
+  background: white;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.2s ease;
+  z-index: 9999;
+}
+
+/* SLIDESHOW */
+#slideshow {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* SLIDES */
+.slide {
+  position: absolute;
+  max-width: 90%;
+  max-height: 85%;
+  opacity: 0;
+  border-radius: 20px;
+  transition: opacity 1.5s ease;
+}
+
+.slide.show { opacity: 0.92; }
+
+/* US TEXT */
+.usText {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--accent);
+  display: none;
+}
+
+/* END SCREEN */
+#endScreen {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: black;
+  color: #8B0000;
+  font-size: 22px;
+  text-align: center;
+  font-family: 'Press Start 2P';
+}
+
+/* FLOATING GIRL LEFT */
+.girlBox {
+  position: fixed;
+  bottom: 14px;
+  left: 14px;
+  width: 110px;
+  border-radius: 20px;
+  opacity: 0.92;
+  animation: float 4s ease-in-out infinite;
+  z-index: 2;
+}
+
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+/* CRT / SCANLINE OVERLAY */
+#crtOverlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0,0,0,0) 0px,
+    rgba(0,0,0,0.08) 1px
+  );
+  mix-blend-mode: multiply;
+  animation: crtScan 0.1s infinite linear;
+}
+
+@keyframes crtScan {
+  0% { background-position-y: 0; }
+  100% { background-position-y: 2px; }
+}
+</style>
+</head>
+
+<body>
+
+<div id="flash"></div>
+
+<!-- CRT SCANLINE OVERLAY -->
+<div id="crtOverlay"></div>
+
+<!-- LOCK SCREEN -->
+<div id="lockScreen">
+  <div class="lockBox">
+    <h2>🔒 PRIVATE LETTER</h2>
+    <p>Enter the secret password</p>
+    <input id="passwordInput" type="password" placeholder="Password"/>
+    <br>
+    <button id="unlockBtn">Unlock</button>
+    <p id="error" style="color:#b00020"></p>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div id="mainContent">
+  <h1>open me!</h1>
+  <div class="letter-card">
+    <img id="envelopeImg" src="images/letter_front.png">
+  </div>
+  <div>
+    <button id="yesBtn">YES</button>
+    <button id="noBtn">NO</button>
+  </div>
+</div>
+
+<!-- SLIDES -->
+<div id="slideshow">
+  <img id="loveImg" class="slide" src="images/Love_letter.png">
+  <img id="usImg" class="slide" src="images/Us_1.jpg">
+</div>
+
+<!-- FLOATING GIRL LEFT -->
+<img class="girlBox" src="images/pretty_girl.png">
+
+<div class="usText" id="usText">us?</div>
+
+<!-- END SCREEN -->
+<div id="endScreen">I love you Valentina</div>
+
+<script>
+const CORRECT_PASSWORD = "I love you";
+
+/* ELEMENTS */
+const lockScreen = document.getElementById('lockScreen');
+const mainContent = document.getElementById('mainContent');
+const flash = document.getElementById('flash');
+const slideshow = document.getElementById('slideshow');
+const envelopeImg = document.getElementById('envelopeImg');
+const loveImg = document.getElementById('loveImg');
+const usImg = document.getElementById('usImg');
+const usText = document.getElementById('usText');
+const endScreen = document.getElementById('endScreen');
+
+/* BACKGROUNDS */
+const bgLock = 'images/bg.jpg';
+const bgOpen = 'images/bg_2.jpg';
+const bgLetter = 'images/bg_3.jpg';
+const bgUs = 'images/bg_4.jpg';
+
+/* Set background helper */
+function setBackground(el, url, fallbackColor){
+  const img = new Image();
+  img.onload = ()=> el.style.backgroundImage = `url("${url}")`;
+  img.onerror = ()=> el.style.backgroundColor = fallbackColor || '#ffe4f1';
+  img.src = url;
+}
+
+/* Load backgrounds */
+setBackground(lockScreen, bgLock, '#ffd6e7');
+setBackground(mainContent, bgOpen, '#ffe4f1');
+setBackground(slideshow, bgLetter, '#fff0f7');
+
+/* UNLOCK */
+unlockBtn.onclick = () => {
+  if(passwordInput.value.trim() === CORRECT_PASSWORD){
+    lockScreen.style.display = 'none';
+    mainContent.style.display = 'flex';
+  } else {
+    error.textContent = 'Wrong password ❤️';
+  }
+};
+
+/* SPARKLE BURST */
+function sparkleBurst(){
+  for(let i=0;i<25;i++){
+    const s = document.createElement('div');
+    s.className='sparkle';
+    s.style.left=(window.innerWidth/2)+'px';
+    s.style.top=(window.innerHeight/2)+'px';
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(),1000);
+  }
+}
+
+/* YES BUTTON - cinematic slideshow with end screen */
+yesBtn.onclick = () => {
+  sparkleBurst();
+  flash.style.opacity = 1;
+
+  setTimeout(() => {
+    flash.style.opacity = 0;
+    mainContent.style.display = 'none';
+    slideshow.style.display = 'flex';
+
+    loveImg.classList.add('show');
+
+    setTimeout(() => {
+      loveImg.classList.remove('show');
+      usImg.classList.add('show');
+      usText.style.display = 'block';
+      setBackground(slideshow, bgUs, '#fff0f7');
+
+      // END SCREEN after 10s of usImg
+      setTimeout(() => {
+        slideshow.style.display = 'none';
+        endScreen.style.display = 'flex';
+      }, 10000);
+
+    }, 10000);
+
+  }, 1200);
+};
+
+/* NO BUTTON shrink effect */
+let scale = 1;
+noBtn.onclick = () => {
+  scale *= 0.8;
+  noBtn.style.transform = `scale(${scale})`;
+};
+</script>
+
+</body>
+</html>
